@@ -1,10 +1,11 @@
 import compass from '../../assets/svg/04-analyze/compass-small.svg'
-import analysisTypeIcon from '../../assets/svg/04-analyze/analysis-type-icon.svg'
-import chevronDown from '../../assets/svg/07-icons/navy/chevron-down.svg'
 import sparkle from '../../assets/svg/07-icons/white/sparkle.svg'
 import arrowRight from '../../assets/svg/07-icons/white/arrow-right.svg'
 import lockIcon from '../../assets/svg/07-icons/navy/lock.svg'
 import styles from './AnalyzeResume.module.css'
+import AnalysisSelect from '../../components/AnalysisSelect'
+
+import { useState } from 'react'
 
 const exampleResume = `Jordan Davis
 Marketing Professional
@@ -13,6 +14,8 @@ PROFESSIONAL SUMMARY
 Marketing professional with 5+ years of experience in digital campaigns, content creation and performance analysis...`
 
 function AnalyzeResume() {
+  const [analysisType, setAnalysisType] = useState({ id: 'strengths-weaknesses' });
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -32,17 +35,7 @@ function AnalyzeResume() {
       <form className={styles.form}>
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>1 / Choose analysis type</h2>
-
-          <button type="button" className={styles.select}>
-            <img src={analysisTypeIcon} alt="" className={styles.selectIcon} />
-            <span className={styles.selectText}>
-              <span className={styles.selectTitle}>Resume strengths and weaknesses</span>
-              <span className={styles.selectDescription}>
-                Identify key strengths, potential gaps and areas to improve.
-              </span>
-            </span>
-            <img src={chevronDown} alt="" className={styles.chevron} />
-          </button>
+          <AnalysisSelect value={analysisType} onChange={setAnalysisType} /> 
         </section>
 
         <section className={styles.section}>
