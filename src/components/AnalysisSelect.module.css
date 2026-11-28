@@ -1,0 +1,90 @@
+.selectWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.selectButton {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 22px 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.selectButton:hover {
+  background: #f4f5f8;
+}
+
+.selectIcon {
+  width: 44px;
+  height: 44px;
+}
+
+.selectText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.selectTitle {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: #1a1d29;
+}
+
+.selectDescription {
+  font-size: 13px;
+  color: #6b7080;
+}
+
+.selectMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 6px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+}
+
+.option:hover {
+  background-color: var(--color-blue-soft);
+}
+
+.chevron {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s ease;
+}
+
+.chevronOpen {
+    transform: rotate(180deg); 
+}
