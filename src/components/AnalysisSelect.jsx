@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import analysisTypeIcon from "../assets/04-analyze/strengths-weaknesses-navy.svg";
+import strengthsIcon from "../assets/svg/04-analyze/strengths-weaknesses-navy.svg";
 import resumeReviewIcon from "../assets/04-analyze/resume-review-navy.svg";
 import interviewPrepIcon from "../assets/04-analyze/interview-preparation-navy.svg";
 import chevronDown from "../assets/svg/07-icons/navy/chevron-down.svg";
@@ -11,7 +11,7 @@ const options = [
     id: "strengths-weaknesses",
     title: "Resume strengths and weaknesses",
     description: "Identify key strengths, potential gaps and areas to improve.",
-    img: analysisTypeIcon,
+    img: strengthsIcon,
   },
   {
     id: "resume-review",
