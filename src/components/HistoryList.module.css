@@ -1,0 +1,155 @@
+.tableWrapper {
+  margin-top: 32px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 0 12px 20px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.sortButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Title column */
+
+.titleCell {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+}
+
+.rowTitle {
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+
+.rowDescription {
+  max-width: 180px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.type {
+  max-width: 120px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.noResults {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+/* Tags */
+
+.tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.tag {
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.blue {
+  background-color: var(--color-blue-soft);
+  color: var(--color-blue);
+}
+
+.red {
+  background-color: var(--color-red-soft);
+  color: var(--color-red);
+}
+
+.green {
+  background-color: var(--color-green-soft);
+  color: var(--color-green);
+}
+
+.gray {
+  background-color: #eceae4;
+  color: var(--color-text);
+}
+
+.date {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Actions */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.view,
+.viewDelete {
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.view {
+  color: var(--color-blue);
+}
+
+.view:hover {
+  color: var(--color-blue-dark);
+}
+
+.viewDelete {
+  border: none;
+  background: none;
+  color: var(--color-red);
+}
+
+.viewDelete:hover {
+  color: var(--color-red-dark);
+}
