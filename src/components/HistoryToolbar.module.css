@@ -1,0 +1,80 @@
+/* Toolbar */
+
+.toolbar {
+  display: flex;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.search img {
+  width: 20px;
+  height: 20px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  font-size: 15px;
+}
+
+.search input:focus {
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.newButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-blue);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.newButton:hover {
+  background-color: var(--color-blue-dark);
+}
+
+.newButton img {
+  width: 18px;
+  height: 18px;
+}
+
+.noResults {
+  border: 1px solid var(--color-red);
+  color: var(--color-red);
+}
+
+@media (max-width: 720px) {
+  .toolbar {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .newButton {
+    justify-content: center;
+    height: 48px;
+  }
+}
