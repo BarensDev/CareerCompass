@@ -12,13 +12,16 @@ import QuestionsToAsk from './QuestionsToAsk'
 function HistoryAnalysis({insights, tags, analyses, topics, questionsToAsk}) {
     return (
         <>
-              {/*<KeyInsights insights={insights} />
+              {/*Toda esta parte será condicional conforme o tipo de analyse
+              
+              
+              <KeyInsights insights={insights} />
         
-              <DetailedAnalysis analyses={analyses} />*/}
+              <DetailedAnalysis analyses={analyses} />
 
               <TopicsToPractice topics={topics} />
 
-              <QuestionsToAsk questions={questionsToAsk} />
+              <QuestionsToAsk questions={questionsToAsk} />*/}
         
               <section className={styles.card}>
                 <h2 className={styles.cardTitle}>Title and tags</h2>
