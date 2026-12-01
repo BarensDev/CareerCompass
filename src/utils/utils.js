@@ -24,9 +24,9 @@ export function orderAnalysesByDate(analyses, order) {
   });
 }
 
-export function formatDate(iso) {
+export function formatDate(iso, month = "short") {
   return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
+    month: month,
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
