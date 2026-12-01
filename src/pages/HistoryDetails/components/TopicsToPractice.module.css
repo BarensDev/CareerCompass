@@ -1,0 +1,262 @@
+/* Summary line under the card title */
+
+.count {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* Topic accordion */
+
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.topic {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  transition: border-color 0.15s ease;
+}
+
+.topic:hover,
+.topic[open] {
+  border-color: var(--color-border-strong);
+}
+
+.topicHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.topicHeader::-webkit-details-marker {
+  display: none;
+}
+
+.topicHeader:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* Chevron, painted from the navy icon so it follows currentColor */
+.topicHeader::after {
+  content: '';
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  background-color: var(--color-text-muted);
+  mask: url('../../../assets/svg/07-icons/navy/chevron-down.svg') center / contain no-repeat;
+  transition: transform 0.2s ease;
+}
+
+.topic[open] > .topicHeader::after {
+  transform: rotate(180deg);
+}
+
+.topicName {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.topicCount {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+
+/* Priority pill */
+
+.priority {
+  flex-shrink: 0;
+  width: 52px; /* fixed so names and questions line up across topics */
+  padding: 4px 0;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.high {
+  background-color: var(--color-red-soft);
+  color: var(--color-red-dark);
+}
+
+.medium {
+  background-color: var(--color-yellow-soft);
+  color: var(--color-navy);
+}
+
+.low {
+  background-color: var(--color-green-soft);
+  color: var(--color-green);
+}
+
+/* Why it matters */
+
+.why {
+  margin: 0 20px;
+  padding-left: 66px; /* lines up with the topic name (pill 52px + gap 14px) */
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* Questions */
+
+.questions {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.question {
+  padding: 18px 20px 18px 86px; /* 20px gutter + 66px to align with the topic name */
+}
+
+.question + .question {
+  border-top: 1px solid var(--color-border);
+}
+
+.questionMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: -66px; /* number sits in the gutter under the pill */
+}
+
+.number {
+  width: 56px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-blue);
+}
+
+.type {
+  padding: 3px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.questionText {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* How to answer */
+
+.tips {
+  margin-top: 10px;
+}
+
+.tips summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-blue);
+}
+
+.tips summary::-webkit-details-marker {
+  display: none;
+}
+
+.tips summary::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  mask: url('../../../assets/svg/07-icons/navy/chevron-down.svg') center / contain no-repeat;
+  transition: transform 0.2s ease;
+}
+
+.tips[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.tips summary:hover {
+  color: var(--color-blue-dark);
+}
+
+.tips summary:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.tips ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px 16px 14px 34px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-blue-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tips li::marker {
+  color: var(--color-blue);
+}
+
+/* Mobile: drop the gutter alignment and let everything stack */
+
+@media (max-width: 720px) {
+  .topicHeader {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .topicName {
+    flex-basis: 100%;
+    order: 3;
+    font-size: 17px;
+  }
+
+  .topicCount {
+    margin-left: auto;
+  }
+
+  .why {
+    margin: 0 16px;
+    padding-left: 0;
+  }
+
+  .question {
+    padding: 16px;
+  }
+
+  .questionMeta {
+    margin-left: 0;
+  }
+
+  .number {
+    width: auto;
+  }
+}
