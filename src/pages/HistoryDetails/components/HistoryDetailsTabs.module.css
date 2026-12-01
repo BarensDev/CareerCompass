@@ -1,0 +1,32 @@
+/* Tabs */
+
+.tabs {
+  display: flex;
+  gap: 44px;
+  margin-top: 36px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+  position: relative;
+  padding: 0 0 14px;
+  border: none;
+  background: none;
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+
+.tabActive {
+  color: var(--color-blue);
+  font-weight: 500;
+}
+
+.tabActive::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--color-blue);
+}
