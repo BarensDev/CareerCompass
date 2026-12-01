@@ -32,15 +32,25 @@ function Register() {
           <h2 className={styles.cardTitle}>Create your account</h2>
           <p className={styles.cardSubtitle}>Start building a clearer picture of your career.</p>
 
-          <label className={styles.field}>
-            <span className={styles.label}>Email address</span>
-            <input type="email" placeholder="you@example.com" className={styles.input} />
+          <label className={styles.field} htmlFor='fname'>
+            <span className={styles.label}>First Name</span>
+            <input id='fname' type="text" placeholder="Jordan" className={styles.input}  />
           </label>
 
-          <label className={styles.field}>
+          <label className={styles.field} htmlFor='lname'>
+            <span className={styles.label}>Last Name</span>
+            <input id='lname' type="text" placeholder="Davis" className={styles.input} />
+          </label>
+
+          <label className={styles.field} htmlFor='email'>
+            <span className={styles.label}>Email address</span>
+            <input id='email' type="email" placeholder="you@example.com" className={styles.input} />
+          </label>
+
+          <label className={styles.field} htmlFor='password'>
             <span className={styles.label}>Password</span>
             <span className={styles.inputWrapper}>
-              <input type="password" placeholder="Create a password" className={styles.input} />
+              <input id='password' type="password" placeholder="Create a password" className={styles.input} />
               <button type="button" className={styles.eyeButton} aria-label="Show password">
                 <img src={eyeIcon} alt="" />
               </button>
