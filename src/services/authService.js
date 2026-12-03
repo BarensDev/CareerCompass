@@ -4,6 +4,7 @@ import {
   signOut,
   signInWithPopup,
   getAdditionalUserInfo,
+  sendPasswordResetEmail,
 } from "firebase/auth";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db, googleProvider } from "./firestore.js";
@@ -32,38 +33,40 @@ export async function registerUser({ email, password, firstName, lastName }) {
   return cred.user;
 }
 
-
 export async function loginWithGoogle() {
-    const cred = await signInWithPopup(auth, googleProvider);
-    const user = cred.user;
-    
-    const userRef = doc(db, "users", user.uid);
-    const snap = await getDoc(userRef);
-    if (!snap.exists()) {
-        // Google returns the name split into given_name / family_name
-        const profile = getAdditionalUserInfo(cred)?.profile ?? {};
-        const [first = "", ...rest] = (user.displayName ?? "").split(" ");
-        
-        await setDoc(userRef, {
-            uid: user.uid,
-            email: user.email,
-            firstName: profile.given_name ?? first,
-            lastName: profile.family_name ?? rest.join(" "),
-            provider: "google",
-            createdAt: serverTimestamp(),
-        });
-    }
-    
-    return cred.user;
-}
+  const cred = await signInWithPopup(auth, googleProvider);
+  const user = cred.user;
 
+  const userRef = doc(db, "users", user.uid);
+  const snap = await getDoc(userRef);
+
+  if (!snap.exists()) {
+    const profile = getAdditionalUserInfo(cred)?.profile ?? {};
+    const [first = "", ...rest] = (user.displayName ?? "").split(" ");
+
+    await setDoc(userRef, {
+      uid: user.uid,
+      email: user.email,
+      firstName: profile.given_name ?? first,
+      lastName: profile.family_name ?? rest.join(" "),
+      createdAt: serverTimestamp(),
+    });
+  }
+
+  return user;
+}
 
 export async function loginUser({ email, password }) {
   const cred = await signInWithEmailAndPassword(auth, email, password);
   return cred.user;
 }
 
-
 export async function logoutUser() {
   await signOut(auth);
+}
+
+export async function resetPassword(email) {
+  await sendPasswordResetEmail(auth, email, {
+    url: `${window.location.origin}/login`,
+  });
 }

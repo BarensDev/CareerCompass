@@ -237,6 +237,37 @@
   font-weight: 500;
 }
 
+/* Error messages */
+
+.inputError {
+  border-color: #d64545;
+}
+.inputError:focus {
+  outline-color: #d64545;
+}
+
+.fieldError {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #d64545;
+}
+
+.formError {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.primaryButton:disabled,
+.googleButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* Responsive styles */
+
 @media (max-width: 960px) {
   .page {
     grid-template-columns: 1fr;

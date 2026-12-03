@@ -191,6 +191,10 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--color-blue);
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .primaryButton {
@@ -261,6 +265,50 @@
   color: var(--color-blue);
   font-weight: 500;
 }
+
+/* Error messages */
+
+.inputError {
+  border-color: #d64545;
+}
+.inputError:focus {
+  outline-color: #d64545;
+}
+
+.fieldError {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #d64545;
+}
+
+.formError {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.primaryButton:disabled,
+.googleButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*reset password*/
+
+
+.formInfo {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ecf6ee;
+  color: #1e6b34;
+  font-size: 0.875rem;
+}
+
+/* Responsive styles */
 
 @media (max-width: 960px) {
   .page {
