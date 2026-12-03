@@ -191,6 +191,10 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--color-blue);
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .primaryButton {
@@ -294,13 +298,6 @@
 
 /*reset password*/
 
-.forgot {
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  /* keep your existing .forgot styles */
-}
 
 .formInfo {
   margin: 0 0 12px;
