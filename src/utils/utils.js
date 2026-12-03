@@ -37,12 +37,18 @@ export function validateformData(formData, { requiredNames = false } = {}) {
   const errors = {};
 
   if (requiredNames) {
-    if (!formData.firstName.trim()) {
+    const firstName = formData.firstName?.trim();
+    if (!firstName) {
       errors.firstName = "First name is required";
+    }else if (firstName.length < 2) {
+      errors.firstName = "First name must be at least 2 characters long";
     }
 
-    if (!formData.lastName.trim()) {
+    const lastName = formData.lastName?.trim();
+    if (!lastName) {
       errors.lastName = "Last name is required";
+    }else if (lastName.length < 2) {
+      errors.lastName = "Last name must be at least 2 characters long";
     }
   }
 
@@ -54,7 +60,7 @@ export function validateformData(formData, { requiredNames = false } = {}) {
     errors.email = "Invalid email format";
   }
 
-  const password = formData.password?.trim(); 
+  const password = formData.password;
   if (!password) {
     errors.password = "Password is required";
   } else if (password.length < 6) {
