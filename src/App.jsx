@@ -1,8 +1,13 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+} from "react-router-dom";
 
-import PublicLayout from "./layouts/PublicLayout/PublicLayout";
+import MainLayout from "./layouts/MainLayout/MainLayout";
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
-import AppLayout from "./layouts/AppLayout/AppLayout";
 
 import Home from "./pages/Home/Home";
 import Register from "./pages/Register/Register";
@@ -19,12 +24,22 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* Logged-out pages with the top navbar */}
-          <Route element={<PublicLayout />}>
+          <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
+
+            <Route
+              element={
+                <ProtectedRoute>
+                  <Outlet />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/analyze" element={<AnalyzeResume />} />
+              <Route path="/history" element={<History />} />
+              <Route path="/history/:id" element={<HistoryDetails />} />
+            </Route>
           </Route>
 
-          {/* Authentication pages (logo only, no navigation) */}
           <Route
             element={
               <PublicRoute>
@@ -34,19 +49,6 @@ function App() {
           >
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
-          </Route>
-
-          {/* Logged-in pages with the sidebar */}
-          <Route
-            element={
-              <ProtectedRoute>
-                <AppLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="/analyze" element={<AnalyzeResume />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/history/:id" element={<HistoryDetails />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

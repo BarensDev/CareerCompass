@@ -5,8 +5,19 @@ import {
   signInWithPopup,
   getAdditionalUserInfo,
   sendPasswordResetEmail,
+  deleteUser,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  EmailAuthProvider,
 } from "firebase/auth";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import {
+  doc,
+  setDoc,
+  getDoc,
+  deleteDoc,
+  serverTimestamp,
+  onSnapshot,
+} from "firebase/firestore";
 import { auth, db, googleProvider } from "./firestore.js";
 
 export async function registerUser({ email, password, firstName, lastName }) {
@@ -69,4 +80,43 @@ export async function resetPassword(email) {
   await sendPasswordResetEmail(auth, email, {
     url: `${window.location.origin}/login`,
   });
+}
+
+export function isGoogleUser(user) {
+  return user?.providerData.some((p) => p.providerId === "google.com");
+}
+
+export async function getUserData(uid) {
+  const userRef = doc(db, "users", uid);
+  const snap = await getDoc(userRef);
+
+  return snap.exists() ? snap.data() : null;
+}
+
+export function subscribeToUserData(uid, onData, onError) {
+  return onSnapshot(
+    doc(db, "users", uid),
+    (snap) => onData(snap.exists() ? snap.data() : null),
+    onError,
+  );
+}
+
+export async function deleteAccount(password) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("No user is signed in.");
+
+  // 1. Re-authenticate (Firebase requires a recent login to delete)
+  if (isGoogleUser(user)) {
+    await reauthenticateWithPopup(user, googleProvider);
+  } else {
+    const credential = EmailAuthProvider.credential(user.email, password);
+    await reauthenticateWithCredential(user, credential);
+  }
+
+  // 2. Delete Firestore data first: once the Auth user is gone,
+  //    your security rules will no longer allow this write
+  await deleteDoc(doc(db, "users", user.uid));
+
+  // 3. Delete the Auth account (this signs the user out)
+  await deleteUser(user);
 }
