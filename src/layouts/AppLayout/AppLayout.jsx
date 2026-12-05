@@ -20,6 +20,8 @@ import chevronDown from "../../assets/svg/07-icons/navy/chevron-down.svg";
 import trashIcon from "../../assets/svg/07-icons/navy/trash.svg";
 import logoutIcon from "../../assets/svg/07-icons/navy/logout.svg";
 import styles from "./AppLayout.module.css";
+import ConfirmModal from "../../components/ConfirmModal.jsx";
+import modalStyles from "../../components/ConfirmModal.module.css";
 import { useAuth } from "../../hooks/useAuth";
 
 const navItems = [
@@ -226,65 +228,37 @@ function AppLayout() {
       </main>
 
       {showDeleteModal && (
-        <div className={styles.backdrop} onClick={closeDeleteModal}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-title"
-            className={styles.modal}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="delete-title" className={styles.modalTitle}>
-              Delete your account?
-            </h2>
-            <p className={styles.modalText}>
-              This permanently deletes your account and your saved analyses.
-              This can&apos;t be undone.
+        <ConfirmModal
+          title="Delete your account?"
+          error={deleteError}
+          pending={deleting}
+          confirmLabel="Delete account"
+          confirmDisabled={!googleUser && !password}
+          onConfirm={handleDeleteAccount}
+          onCancel={closeDeleteModal}
+        >
+          <p className={modalStyles.modalText}>
+            This permanently deletes your account and your saved analyses.
+            This can&apos;t be undone.
+          </p>
+
+          {googleUser ? (
+            <p className={modalStyles.modalText}>
+              You&apos;ll be asked to confirm with Google.
             </p>
-
-            {googleUser ? (
-              <p className={styles.modalText}>
-                You&apos;ll be asked to confirm with Google.
-              </p>
-            ) : (
-              <label className={styles.modalField}>
-                <span>Confirm your password</span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  autoFocus
-                />
-              </label>
-            )}
-
-            {deleteError && (
-              <p className={styles.modalError} role="alert">
-                {deleteError}
-              </p>
-            )}
-
-            <div className={styles.modalActions}>
-              <button
-                type="button"
-                className={styles.cancelButton}
-                onClick={closeDeleteModal}
-                disabled={deleting}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={styles.dangerButton}
-                onClick={handleDeleteAccount}
-                disabled={deleting || (!googleUser && !password)}
-              >
-                {deleting ? "Deleting…" : "Delete account"}
-              </button>
-            </div>
-          </div>
-        </div>
+          ) : (
+            <label className={modalStyles.modalField}>
+              <span>Confirm your password</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                autoFocus
+              />
+            </label>
+          )}
+        </ConfirmModal>
       )}
     </div>
   );
