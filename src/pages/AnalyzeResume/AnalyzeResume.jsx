@@ -3,20 +3,57 @@ import sparkle from "../../assets/svg/07-icons/white/sparkle.svg";
 import arrowRight from "../../assets/svg/07-icons/white/arrow-right.svg";
 import lockIcon from "../../assets/svg/07-icons/navy/lock.svg";
 import styles from "./AnalyzeResume.module.css";
-import AnalysisSelect from "../../components/AnalysisSelect";
+import AnalysisSelect from "./components/AnalysisSelect";
+import { EXAMPLE_RESUME } from "../../storage/placeholders";
+import { addAnalysis } from "../../services/historyService";
+import { validateAnalysis } from "../../utils/utils";
 
 import { useState } from "react";
 
-const exampleResume = `Jordan Davis
-Marketing Professional
-
-PROFESSIONAL SUMMARY
-Marketing professional with 5+ years of experience in digital campaigns, content creation and performance analysis...`;
+const exampleResume = EXAMPLE_RESUME; // Placeholder resume text
 
 function AnalyzeResume() {
-  const [analysisType, setAnalysisType] = useState({
-    id: "strengths-weaknesses",
+  const [analysis, setAnalysis] = useState({
+    title: "",
+    description: "",
+    resumeText: "",
+    type: "strengths-weaknesses",
   });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  function handleAnalysisChange(e) {
+    let { id, value } = e.id === "type" ? e : e.target;
+
+    setAnalysis((prev) => ({
+      ...prev,
+      ...{ [id]: value },
+    }));
+
+    setFieldErrors((prev) => ({ ...prev, [id]: undefined }));
+    setError("");
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const analysisErrors = validateAnalysis(analysis);
+    setFieldErrors(analysisErrors);
+
+    if (Object.keys(analysisErrors).length > 0) {
+      return;
+    }
+
+    try {
+      setError("");
+      setLoading(true);
+      await addAnalysis(analysis);
+    } catch (err) {
+      setError("Error adding analysis:" + err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -34,10 +71,14 @@ function AnalyzeResume() {
         <img src={compass} alt="" className={styles.compass} />
       </header>
 
-      <form className={styles.form}>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>1 / Choose analysis type</h2>
-          <AnalysisSelect value={analysisType} onChange={setAnalysisType} />
+          <AnalysisSelect
+            id="type"
+            value={analysis.type}
+            onChange={(value) => handleAnalysisChange({ id: "type", value })}
+          />
         </section>
 
         <section className={styles.section}>
@@ -46,30 +87,45 @@ function AnalyzeResume() {
           </h2>
           <div className={styles.fields}>
             <div className={styles.field}>
-              <label htmlFor="analysisTitle" className={styles.label}>
+              <label htmlFor="title" className={styles.label}>
                 Analysis title
               </label>
               <input
-                id="analysisTitle"
+                id="title"
                 type="text"
-                className={styles.input}
+                className={`${styles.input} ${fieldErrors?.title ? styles.inputError : ""}`}
+                aria-invalid={Boolean(fieldErrors?.title)}
+                aria-describedby={
+                  fieldErrors?.title ? "title-error" : undefined
+                }
                 placeholder="e.g. Marketing resume review"
                 maxLength={60}
+                value={analysis.title}
+                onChange={(e) => handleAnalysisChange(e)}
               />
+              {fieldErrors?.title && (
+                <span id="title-error" className={styles.fieldError}>
+                  {fieldErrors?.title}
+                </span>
+              )}
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="analysisDescription" className={styles.label}>
+              <label htmlFor="description" className={styles.label}>
                 Description <span className={styles.optional}>(optional)</span>
               </label>
               <input
-                id="analysisDescription"
+                id="description"
                 type="text"
                 className={styles.input}
                 placeholder="e.g. Review of current resume for marketing roles"
                 maxLength={120}
+                value={analysis.description}
+                onChange={(e) => handleAnalysisChange(e)}
               />
-              <p className={styles.hint}>Helps you find this analysis later in your history.</p>
+              <p className={styles.hint}>
+                Helps you find this analysis later in your history.
+              </p>
             </div>
           </div>
         </section>
@@ -77,17 +133,34 @@ function AnalyzeResume() {
         <section className={styles.section}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>3 / Paste your resume text</h2>
-            <button type="button" className={styles.linkButton}>
+            <button
+              type="button"
+              className={styles.linkButton}
+              onClick={() =>
+                setAnalysis((prev) => ({ ...prev, resumeText: exampleResume }))
+              }
+            >
               Use an example
             </button>
           </div>
 
           <textarea
-            className={styles.textarea}
-            defaultValue={exampleResume}
+            id="resumeText"
+            className={`${styles.textarea} ${fieldErrors?.resumeText ? styles.inputError : ""}`}
+            aria-invalid={Boolean(fieldErrors?.resumeText)}
+            aria-describedby={
+              fieldErrors?.resumeText ? "resumeText-error" : undefined
+            }
+            value={analysis.resumeText}
+            onChange={(e) => handleAnalysisChange(e)}
             placeholder="Paste your resume here..."
             rows={9}
           />
+          {fieldErrors?.resumeText && (
+            <span id="resumeText-error" className={styles.fieldError}>
+              {fieldErrors?.resumeText}
+            </span>
+          )}
 
           <div className={styles.counter}>
             <span>1,249 characters</span>
@@ -95,11 +168,24 @@ function AnalyzeResume() {
           </div>
         </section>
 
-        <button type="submit" className={styles.submit}>
-          <img src={sparkle} alt="" />
-          Analyze resume
-          <img src={arrowRight} alt="" />
-        </button>
+        {loading ? (
+          <button type="submit" className={styles.submit} disabled>
+            <img src={sparkle} alt="" />
+            Analyzing resume...
+          </button>
+        ) : (
+          <button type="submit" className={styles.submit}>
+            <img src={sparkle} alt="" />
+            Analyze resume
+            <img src={arrowRight} alt="" />
+          </button>
+        )}
+
+        {error && (
+          <p className={styles.formError} role="alert">
+            {error}
+          </p>
+        )}
 
         <p className={styles.privacy}>
           <img src={lockIcon} alt="" />
