@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import strengthsIcon from "../assets/svg/04-analyze/strengths-weaknesses-navy.svg";
-import resumeReviewIcon from "../assets/04-analyze/resume-review-navy.svg";
-import interviewPrepIcon from "../assets/04-analyze/interview-preparation-navy.svg";
-import chevronDown from "../assets/svg/07-icons/navy/chevron-down.svg";
+import strengthsIcon from "../../../assets/svg/04-analyze/strengths-weaknesses-navy.svg";
+import resumeReviewIcon from "../../../assets/04-analyze/resume-review-navy.svg";
+import interviewPrepIcon from "../../../assets/04-analyze/interview-preparation-navy.svg";
+import chevronDown from "../../../assets/svg/07-icons/navy/chevron-down.svg";
 
 import styles from "./AnalysisSelect.module.css";
 
@@ -31,7 +31,7 @@ const options = [
 
 function AnalysisSelect({ value, onChange }) {
   const [isOpen, setIsOpen] = useState(false);
-  const selected = options.find((item) => item.id === value.id) ?? options[0];
+  const selected = options.find((item) => item.id === value) ?? options[0];
   const wrapperRef = useRef(null);
 
   useEffect(() => {
@@ -72,7 +72,7 @@ function AnalysisSelect({ value, onChange }) {
               className={styles.option}
               type="button"
               onClick={() => {
-                onChange(option);
+                onChange(option.id);
 
                 setIsOpen(false);
               }}

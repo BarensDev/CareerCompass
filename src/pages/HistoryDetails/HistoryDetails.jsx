@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { deleteAnalysis } from "../../services/historyService";
+import ConfirmModal from "../../components/ConfirmModal.jsx";
+import modalStyles from "../../components/ConfirmModal.module.css";
 
 import strengthsIcon from "../../assets/svg/06-history-details/insight-strengths.svg";
 import improveIcon from "../../assets/svg/06-history-details/insight-areas-to-improve.svg";
@@ -305,8 +308,42 @@ const AnalysisObject = {
   ],
 };
 
+// Placeholder title until the analysis is loaded with getAnalysis(id)
+const analysisTitle = "Marketing resume review";
+
 function HistoryDetails() {
+  const { id } = useParams(); // from the route /history/:id
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("analysis");
+
+  // ── Delete flow (same behaviour as "Delete account") ──
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  function openDeleteModal() {
+    setDeleteError("");
+    setShowDeleteModal(true);
+  }
+
+  function closeDeleteModal() {
+    if (deleting) return;
+    setShowDeleteModal(false);
+  }
+
+  async function handleDeleteAnalysis() {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteAnalysis(id);
+      // This page no longer exists → go back to the list
+      navigate("/history", { replace: true });
+    } catch (err) {
+      console.error("Error deleting analysis:", err);
+      setDeleteError("Couldn't delete this analysis. Please try again.");
+      setDeleting(false);
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -317,7 +354,7 @@ function HistoryDetails() {
 
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Marketing resume review</h1>
+          <h1 className={styles.title}>{analysisTitle}</h1>
           <p className={styles.meta}>
             <span>Strengths and weaknesses</span>
             <span className={styles.metaDot}>·</span>
@@ -325,7 +362,11 @@ function HistoryDetails() {
           </p>
         </div>
 
-        <button type="button" className={styles.deleteButton}>
+        <button
+          type="button"
+          className={styles.deleteButton}
+          onClick={openDeleteModal}
+        >
           <span className={styles.trashIcon} aria-hidden="true" />
           Delete
         </button>
@@ -342,6 +383,22 @@ function HistoryDetails() {
         <HistoryAnalysis insights={insights} tags={tags} analyses={analyses} topics={AnalysisObject.topics}
           questionsToAsk={AnalysisObject.questionsToAsk}
         />
+      )}
+
+      {showDeleteModal && (
+        <ConfirmModal
+          title="Delete this analysis?"
+          error={deleteError}
+          pending={deleting}
+          confirmLabel="Delete analysis"
+          onConfirm={handleDeleteAnalysis}
+          onCancel={closeDeleteModal}
+        >
+          <p className={modalStyles.modalText}>
+            &ldquo;{analysisTitle}&rdquo; and its original resume will be
+            permanently deleted. This can&apos;t be undone.
+          </p>
+        </ConfirmModal>
       )}
     </div>
   );

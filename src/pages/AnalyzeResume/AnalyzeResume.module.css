@@ -256,6 +256,29 @@
   height: 18px;
 }
 
+/* Error messages */
+
+.inputError,
+.inputError:hover,
+.inputError:focus {
+  border-color: #d64545;
+}
+
+.fieldError {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #d64545;
+}
+
+.formError {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 0.875rem;
+}
 
 @media (max-width: 720px) {
   .compass {

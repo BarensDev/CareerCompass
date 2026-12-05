@@ -1,11 +1,15 @@
-export function searchInTitleAndDescription(searchTerm, analyses) {
+import strengthsIcon from '../assets/svg/05-history/strengths-weaknesses-badge.svg'
+import resumeReviewIcon from '../assets/svg/05-history/resume-review-badge.svg'
+import interviewIcon from '../assets/svg/05-history/interview-preparation-badge.svg'
+
+export function searchInTitleDescriptionTags(searchTerm, analyses) {
   const lowerSearchTerm = searchTerm.toLowerCase();
   if (!lowerSearchTerm) {
     return analyses;
   }
   return analyses.filter((analysis) => {
     const tagsMatch = analysis.tags.some((tag) =>
-      tag.label.toLowerCase().includes(lowerSearchTerm),
+      tag.toLowerCase().includes(lowerSearchTerm),
     );
     const titleMatch = analysis.title.toLowerCase().includes(lowerSearchTerm);
     const descriptionMatch = analysis.description
@@ -68,6 +72,40 @@ export function validateformData(formData, { requiredNames = false } = {}) {
   }
 
   return errors;
+}
+
+
+export function validateAnalysis(analysis) {
+  const errors = {};
+
+  if (!analysis.title || analysis.title.trim() === "" || analysis.title.length > 60) {
+    errors.title = "Title is required and must be at most 60 characters long";
+  }
+
+  if ( analysis.description.length > 120) {
+    errors.description = "Description must be at most 120 characters long";
+  }
+
+  if (!analysis.resumeText || analysis.resumeText.trim() === "") {
+    errors.resumeText = "Resume text is required";
+  }
+
+  return errors;
+}
+
+export function addIconToAnalysis(analysis) {
+  const typeToIconMap = {
+    "resume-review": resumeReviewIcon,
+    "strengths-weaknesses": strengthsIcon,
+    "interview-preparation": interviewIcon,
+  };
+
+  const analysesWithIcons = analysis.map((item) => ({
+    ...item,
+    icon: typeToIconMap[item.type] || null,
+  }))
+
+  return analysesWithIcons;
 }
 
 export function getAuthErrorMessage(err) {
