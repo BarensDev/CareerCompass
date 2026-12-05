@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getAnalyses } from '../../services/historyService'
 
 import sunOrbit from '../../assets/svg/05-history/history-progress-orbit.svg'
 import strengthsIcon from '../../assets/svg/05-history/strengths-weaknesses-badge.svg'
@@ -16,7 +17,7 @@ const tabs = [
   { id: 'interview-preparation', label: 'Interview preparation' },
 ]
 
-const analyses = [
+const analysesTest = [
   {
     id: '1',
     icon: strengthsIcon,
@@ -74,12 +75,30 @@ const analyses = [
 
 function History() {
   const [activeTab, setActiveTab] = useState(tabs[0].id)
+  const [analyses, setAnalyses] = useState([...analysesTest]) // Initialize with the static analyses array
+
+  useEffect(() => {
+    // Fetch analyses from the database and update the state
+    // For now, we are using the static analyses array defined above
+    async function fetchAnalyses() {
+
+      try {
+        const analysesData = await getAnalyses();
+        console.log('Fetched analyses:', analysesData);
+        setAnalyses(analysesData);
+      } catch (error) {
+        console.error('Error fetching analyses:', error);
+      }
+    }
+    fetchAnalyses();
+    
+  }, [])
 
   function handleCount(tabId) {
     if (tabId === 'all') {
       return analyses.length
     }
-    return analyses.reduce((count, analysis) => (analysis.idType === tabId ? count + 1 : count), 0)
+    return analyses.reduce((count, analysis) => (analysis.type === tabId ? count + 1 : count), 0)
   }
 
   return (
