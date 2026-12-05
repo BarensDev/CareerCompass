@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import searchIcon from "../assets/svg/07-icons/navy/search.svg";
-import plusIcon from "../assets/svg/07-icons/white/plus.svg";
+import searchIcon from "../../../assets/svg/07-icons/navy/search.svg";
+import plusIcon from "../../../assets/svg/07-icons/white/plus.svg";
 import styles from "./HistoryToolbar.module.css";
 
 function HistoryToolbar({ onSearch, search, noResults }) {

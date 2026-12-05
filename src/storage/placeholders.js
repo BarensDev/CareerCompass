@@ -12,6 +12,12 @@ export const TABS = [
   { id: 'strengths-weaknesses', label: 'Strengths & weaknesses'},
   { id: 'interview-preparation', label: 'Interview preparation' },
 ]
+export const STATUS_LIST_COLOR = [
+  { id: 'pending', color: 'blue', text: 'Analyzing…' },
+  { id: 'done', color: 'green', text: 'Ready'},
+  { id: 'error', color: 'red', text: 'Failed' },
+]
+
 
 export const ANALYSES = [
   {
