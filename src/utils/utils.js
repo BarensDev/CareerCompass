@@ -70,6 +70,24 @@ export function validateformData(formData, { requiredNames = false } = {}) {
   return errors;
 }
 
+export function validateAnalysis(analysis) {
+  const errors = {};
+
+  if (!analysis.title || analysis.title.trim() === "" || analysis.title.length > 60) {
+    errors.title = "Title is required and must be at most 60 characters long";
+  }
+
+  if ( analysis.description.length > 120) {
+    errors.description = "Description must be at most 120 characters long";
+  }
+
+  if (!analysis.resumeText || analysis.resumeText.trim() === "") {
+    errors.resumeText = "Resume text is required";
+  }
+
+  return errors;
+}
+
 export function getAuthErrorMessage(err) {
   switch (err?.code) {
     case "auth/email-already-in-use":
