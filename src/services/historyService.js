@@ -7,6 +7,7 @@ import {
   serverTimestamp,
   writeBatch,
   orderBy,
+  updateDoc,
 } from "firebase/firestore";
 import { auth, db } from "./firestore.js";
 
@@ -43,10 +44,38 @@ export async function addAnalysis({ type, title, description, resumeText }) {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
-  batch.set(doc(ref, "content", "main"), { resumeText: cleanResume(resumeText), result: null });
+  batch.set(doc(ref, "content", "main"), {
+    resumeText: cleanResume(resumeText),
+    result: null,
+  });
 
   await batch.commit();
   return ref.id;
+}
+
+export async function updateResult({ id, result }) {
+  console.log("entrei no update");
+  const { uid } = requireUser();
+  const ref = doc(db, "users", uid, "analyses", id);
+  const batch = writeBatch(db);
+
+  batch.update(ref, {
+    status: "done",
+    updatedAt: serverTimestamp(),
+  });
+  batch.update(doc(ref, "content", "main"), {
+    result: result,
+  });
+
+  await batch.commit();
+}
+
+export async function markAnalysisFailed(id) {
+  const { uid } = requireUser();
+  await updateDoc(doc(db, "users", uid, "analyses", id), {
+    status: "error",
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function deleteAnalysis(id) {
