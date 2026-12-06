@@ -1,6 +1,6 @@
-import strengthsIcon from '../assets/svg/05-history/strengths-weaknesses-badge.svg'
-import resumeReviewIcon from '../assets/svg/05-history/resume-review-badge.svg'
-import interviewIcon from '../assets/svg/05-history/interview-preparation-badge.svg'
+import strengthsIcon from "../assets/svg/05-history/strengths-weaknesses-badge.svg";
+import resumeReviewIcon from "../assets/svg/05-history/resume-review-badge.svg";
+import interviewIcon from "../assets/svg/05-history/interview-preparation-badge.svg";
 
 export function searchInTitleDescriptionTags(searchTerm, analyses) {
   const lowerSearchTerm = searchTerm.toLowerCase();
@@ -28,8 +28,21 @@ export function orderAnalysesByDate(analyses, order) {
   });
 }
 
-export function formatDate(iso, month = "short") {
-  return new Date(iso).toLocaleDateString("en-US", {
+export function formatDate(value, month = "short") {
+  if (!value) return "";
+
+  let date;
+  if (typeof value.toDate === "function") {
+    date = value.toDate(); // Firestore Timestamp
+  } else if (typeof value.seconds === "number") {
+    date = new Date(value.seconds * 1000); // plain { seconds, nanoseconds } object
+  } else if (typeof value === "number") {
+    date = new Date(value * 1000); // seconds
+  } else {
+    date = new Date(value); // ISO string or Date
+  }
+
+  return date.toLocaleDateString("en-US", {
     month: month,
     day: "numeric",
     year: "numeric",
@@ -44,14 +57,14 @@ export function validateformData(formData, { requiredNames = false } = {}) {
     const firstName = formData.firstName?.trim();
     if (!firstName) {
       errors.firstName = "First name is required";
-    }else if (firstName.length < 2) {
+    } else if (firstName.length < 2) {
       errors.firstName = "First name must be at least 2 characters long";
     }
 
     const lastName = formData.lastName?.trim();
     if (!lastName) {
       errors.lastName = "Last name is required";
-    }else if (lastName.length < 2) {
+    } else if (lastName.length < 2) {
       errors.lastName = "Last name must be at least 2 characters long";
     }
   }
@@ -74,15 +87,18 @@ export function validateformData(formData, { requiredNames = false } = {}) {
   return errors;
 }
 
-
 export function validateAnalysis(analysis) {
   const errors = {};
 
-  if (!analysis.title || analysis.title.trim() === "" || analysis.title.length > 60) {
+  if (
+    !analysis.title ||
+    analysis.title.trim() === "" ||
+    analysis.title.length > 60
+  ) {
     errors.title = "Title is required and must be at most 60 characters long";
   }
 
-  if ( analysis.description.length > 120) {
+  if (analysis.description.length > 120) {
     errors.description = "Description must be at most 120 characters long";
   }
 
@@ -103,7 +119,7 @@ export function addIconToAnalysis(analysis) {
   const analysesWithIcons = analysis.map((item) => ({
     ...item,
     icon: typeToIconMap[item.type] || null,
-  }))
+  }));
 
   return analysesWithIcons;
 }
