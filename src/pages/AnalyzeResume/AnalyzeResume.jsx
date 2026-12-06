@@ -5,8 +5,13 @@ import lockIcon from "../../assets/svg/07-icons/navy/lock.svg";
 import styles from "./AnalyzeResume.module.css";
 import AnalysisSelect from "./components/AnalysisSelect";
 import { EXAMPLE_RESUME } from "../../storage/placeholders";
-import { addAnalysis } from "../../services/historyService";
+import {
+  addAnalysis,
+  updateResult,
+  markAnalysisFailed,
+} from "../../services/historyService";
 import { validateAnalysis } from "../../utils/utils";
+import { askDeepSeek } from "../../services/deepseekService";
 
 import { useState } from "react";
 
@@ -37,6 +42,7 @@ function AnalyzeResume() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    let result = null;
     const analysisErrors = validateAnalysis(analysis);
     setFieldErrors(analysisErrors);
 
@@ -47,12 +53,42 @@ function AnalyzeResume() {
     try {
       setError("");
       setLoading(true);
-      await addAnalysis(analysis);
+      const analysisId = await addAnalysis(analysis);
+      if (analysisId) {
+        result = await handleAnalyze();
+      }else {
+        await markAnalysisFailed(analysisId);
+      }
+
+      if (result && analysisId) {
+        console.log("estou a fazer os updates.");
+        await updateResult({ id: analysisId,  });
+      } else {
+        await markAnalysisFailed(analysisId);
+      }
     } catch (err) {
       setError("Error adding analysis:" + err.message);
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleAnalyze() {
+    let analysisData = null;
+    if (loading) return;
+    setLoading(true);
+    setError("");
+    const input = {
+      resumeText: analysis.resumeText.trim(),
+      analysisType: analysis.type,
+    };
+    try {
+      analysisData = await askDeepSeek(input.resumeText, input.analysisType);
+      console.log(analysisData);
+    } catch (err) {
+      setError(err.message);
+    }
+    return analysisData;
   }
 
   return (
