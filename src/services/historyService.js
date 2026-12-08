@@ -162,3 +162,19 @@ export async function getAnalysis(id) {
   if (!meta.exists()) throw new Error("Analysis not found.");
   return { id, ...meta.data(), ...content.data() };
 }
+
+export async function deleteAllAnalyses(uid) {
+  const snap = await getDocs(collection(db, "users", uid, "analyses"));
+
+  // A batch holds at most 500 writes, and each analysis is 2 deletes,
+  // so send them in groups of 250.
+  const docs = snap.docs;
+  for (let i = 0; i < docs.length; i += 250) {
+    const batch = writeBatch(db);
+    docs.slice(i, i + 250).forEach((analysisDoc) => {
+      batch.delete(doc(analysisDoc.ref, "content", "main"));
+      batch.delete(analysisDoc.ref);
+    });
+    await batch.commit();
+  }
+}
