@@ -97,3 +97,8 @@
     height: 48px;
   }
 }
+
+.error {
+  /* look comes from ErrorMessage; only spacing here */
+  margin-top: 24px;
+}

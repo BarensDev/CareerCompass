@@ -1,66 +1,4 @@
-/* Cards */
-
-.card {
-  margin-top: 20px;
-  padding: 24px 24px 28px;
-  border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.7);
-  box-shadow: var(--shadow-card);
-}
-
-.card:first-of-type {
-  margin-top: 24px;
-}
-
-.cardTitle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-serif);
-  font-size: 21px;
-  font-weight: 400;
-}
-
-.cardTitle img {
-  width: 26px;
-  height: 26px;
-}
-
-.insights {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin-top: 20px;
-}
-
-.insightTitle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 400;
-}
-
-.insightTitle img {
-  width: 36px;
-  height: 36px;
-}
-
-.insightList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
-  padding-left: 46px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--color-text-muted);
-}
-
-
-
-/* Title and tags */
+/* Title */
 
 .editRow {
   display: flex;
@@ -84,6 +22,11 @@
   border-color: var(--color-blue);
 }
 
+.inputError,
+.inputError:focus {
+  border-color: #d64545;
+}
+
 .saveButton {
   padding: 0 36px;
   border: none;
@@ -96,9 +39,16 @@
   transition: background-color 0.15s ease;
 }
 
-.saveButton:hover {
+.saveButton:hover:not(:disabled) {
   background-color: var(--color-blue-dark);
 }
+
+.saveButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Tags */
 
 .tags {
   display: flex;
@@ -116,6 +66,7 @@
   border-radius: var(--radius-sm);
   background-color: var(--color-blue-soft);
   font-size: 14px;
+  text-transform: capitalize; /* stored lowercase, shown as "Marketing" */
 }
 
 .removeTag {
@@ -144,4 +95,71 @@
 .addTag img {
   width: 16px;
   height: 16px;
+}
+
+.addTagForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addTagForm input {
+  width: 160px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  font-size: 14px;
+}
+
+.addTagForm input:focus {
+  outline: none;
+  border-color: var(--color-blue);
+}
+
+.addTagSubmit {
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-blue);
+  color: #fff;
+  font-size: 14px;
+}
+
+.addTagSubmit:disabled,
+.addTag:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Messages */
+
+.hint {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: #d64545;
+}
+
+.success {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: #1f7a4d;
+}
+
+@media (max-width: 720px) {
+  .editRow {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .saveButton {
+    height: 48px;
+  }
 }
