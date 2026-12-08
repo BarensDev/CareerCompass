@@ -50,7 +50,10 @@ export function formatDate(value, month = "short") {
   });
 }
 
-export function validateformData(formData, { requiredNames = false } = {}) {
+export function validateformData(
+  formData,
+  { requiredNames = false, requiredConfirm = false } = {},
+) {
   const errors = {};
 
   if (requiredNames) {
@@ -78,6 +81,15 @@ export function validateformData(formData, { requiredNames = false } = {}) {
   }
 
   const password = formData.password;
+  if (requiredConfirm) {
+    const passwordConfirm = formData.passwordConfirm;
+    if (!passwordConfirm) {
+      errors.passwordConfirm = "Confirm Password is required";
+    } else if (password !== passwordConfirm) {
+      errors.passwordConfirm = "Password must match Confirm Password";
+    }
+  }
+
   if (!password) {
     errors.password = "Password is required";
   } else if (password.length < 6) {
