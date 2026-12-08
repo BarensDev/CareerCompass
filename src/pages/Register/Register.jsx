@@ -15,6 +15,7 @@ function Register() {
     lastName: "",
     email: "",
     password: "",
+    passwordConfirm: "",
   });
 
   const navigate = useNavigate();
@@ -22,13 +23,16 @@ function Register() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
+    const isPassword = id === "password" || id === "passwordConfirm";
     setFormData((prev) => ({
       ...prev,
-      [id]: value.trim(),
+      [id]: isPassword ? value : value.trim(),
     }));
+
     setFieldErrors((prev) => ({ ...prev, [id]: undefined }));
     setError("");
   };
@@ -54,7 +58,10 @@ function Register() {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    const formErrors = validateformData(formData, { requiredNames: true });
+    const formErrors = validateformData(formData, {
+      requiredNames: true,
+      requiredConfirm: true,
+    });
     setFieldErrors(formErrors);
     if (Object.keys(formErrors).length > 0) {
       return;
@@ -178,6 +185,35 @@ function Register() {
             {fieldErrors?.password && (
               <span id="password-error" className={styles.fieldError}>
                 {fieldErrors?.password}
+              </span>
+            )}
+          </label>
+          <label className={styles.field} htmlFor="passwordConfirm">
+            <span className={styles.label}>Confirm Password</span>
+            <span className={styles.inputWrapper}>
+              <input
+                id="passwordConfirm"
+                type={showPasswordConfirm ? "text" : "password"}
+                placeholder="Repeat your password"
+                className={styles.input}
+                value={formData.passwordConfirm}
+                onChange={handleChange}
+                required
+              />
+              <button
+                type="button"
+                className={styles.eyeButton}
+                aria-label={
+                  showPasswordConfirm ? "Hide password" : "Show password"
+                }
+                onClick={() => setShowPasswordConfirm((prev) => !prev)}
+              >
+                <img src={eyeIcon} alt="" />
+              </button>
+            </span>
+            {fieldErrors?.passwordConfirm && (
+              <span id="passwordConfirm-error" className={styles.fieldError}>
+                {fieldErrors?.passwordConfirm}
               </span>
             )}
           </label>

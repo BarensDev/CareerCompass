@@ -51,9 +51,9 @@ export async function askDeepSeek(resumeText, analysisType) {
   const text = resumeText.trim();
   const prompt = prompts.get(analysisType);
 
-  if (!text) throw new Error("Cola um currículo fictício.");
-  if (!prompt) throw new Error("Escolhe um tipo de análise.");
-  if (!apiKey) throw new Error("Configura a chave da aula em .env.local.");
+  if (!text) throw new Error("Please paste your resume text.");
+  if (!prompt) throw new Error("Please choose an analysis type.");
+  if (!apiKey) throw new Error("The DeepSeek API key is missing. Add VITE_DEEPSEEK_API_KEY to .env.local.");
 
   const response = await fetch("https://api.deepseek.com/chat/completions", {
     method: "POST",
@@ -73,22 +73,22 @@ export async function askDeepSeek(resumeText, analysisType) {
     }),
   });
 
-  if (!response.ok) throw new Error(`Erro DeepSeek (HTTP ${response.status}).`);
+  if (!response.ok) throw new Error(`DeepSeek request failed (HTTP ${response.status}).`);
 
   const data = await response.json();
   const choice = data?.choices?.[0];
 
   if (choice?.finish_reason === "length") {
-    throw new Error("A resposta ficou incompleta. Experimenta um texto menor.");
+    throw new Error("The response was incomplete. Try a shorter resume.");
   }
 
   if (choice && choice.finish_reason !== "stop") {
-    throw new Error("A análise foi interrompida. Tenta novamente.");
+    throw new Error("The analysis was interrupted. Please try again.");
   }
 
   const analysis = choice?.message?.content?.trim();
 
-  if (!analysis) throw new Error("O DeepSeek devolveu uma análise vazia.");
+  if (!analysis) throw new Error("DeepSeek returned an empty analysis.");
 
   return analysis;
 }
