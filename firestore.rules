@@ -1,0 +1,54 @@
+// REFERENCE ONLY: Estas são as regras Firebase usadas nest projecto.
+// Não estão instaladas neste projecto. para as usar fazer copiar e coçar em
+// Firebase Console → Firestore Database → Rules → Publish.
+
+// Data model
+//   users/{uid}                                  profile (created at sign-up)
+//   users/{uid}/analyses/{analysisId}            small doc shown in History
+//   users/{uid}/analyses/{analysisId}/content/main   resume text + AI result
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // ── Profile ──
+    match /users/{uid} {
+      allow read, create, update, delete: if isOwner(uid);
+
+      // ── Small card document ──
+      match /analyses/{analysisId} {
+        allow read, delete: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.type in ["strengths-weaknesses", "resume-review", "interview-preparation"]
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 60
+          && request.resource.data.description.size() <= 120
+          && request.resource.data.createdAt == request.time;
+
+        // Only title, tags and status can change (uid, type, createdAt stay the same)
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(["title", "tags", "status", "updatedAt"])
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 60
+          && request.resource.data.tags.size() <= 10;
+
+        // ── Large document: resume + result ──
+        match /content/{docId} {
+          allow read, delete: if isOwner(uid);
+          allow create, update: if isOwner(uid)
+            && docId == "main"
+            && request.resource.data.resumeText is string
+            && request.resource.data.resumeText.size() <= 10000;
+        }
+      }
+    }
+  }
+}
