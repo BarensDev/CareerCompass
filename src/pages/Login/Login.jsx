@@ -8,6 +8,7 @@ import cornerDecoration from "../../assets/svg/03-login/login-corner-decoration.
 import googleIcon from "../../assets/svg/00-shared/google-g.svg";
 import eyeIcon from "../../assets/svg/07-icons/navy/eye.svg";
 import styles from "./Login.module.css";
+import ErrorMessage from "../../components/ErrorMessage.jsx";
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -37,7 +38,7 @@ function Login() {
     setLoading(true);
     try {
       await loginWithGoogle();
-      navigate("/");
+      navigate("/analyze");
     } catch (err) {
       if (
         err.code !== "auth/popup-closed-by-user" &&
@@ -64,7 +65,7 @@ function Login() {
       setError("");
       setLoading(true);
       await loginUser(formData);
-      navigate("/");
+      navigate("/analyze");
     } catch (err) {
       const errorMessage = getAuthErrorMessage(err);
       setError(errorMessage);
@@ -183,11 +184,7 @@ function Login() {
             </p>
           )}
 
-          {error && (
-            <p className={styles.formError} role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage message={error} className={styles.formError} />
 
           <button
             type="submit"

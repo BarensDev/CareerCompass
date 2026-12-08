@@ -3,4 +3,11 @@
   font-size: 15px;
   line-height: 1.7;
   color: var(--color-text-muted);
+  white-space: pre-wrap; /* keep the line breaks and spaces from the text */
+  overflow-wrap: anywhere; /* long words/URLs wrap instead of overflowing */
+}
+
+.paragraph strong {
+  font-weight: 600;
+  color: var(--color-navy);
 }

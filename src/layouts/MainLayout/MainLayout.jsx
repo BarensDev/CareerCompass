@@ -1,5 +1,5 @@
 import { useAuth } from "../../hooks/useAuth";
-import { AnimatedCompass } from "../../components/ProtectedRoute";
+import Loader from "../../components/Loader.jsx";
 import PublicLayout from "../PublicLayout/PublicLayout";
 import AppLayout from "../AppLayout/AppLayout";
 
@@ -7,7 +7,7 @@ function MainLayout() {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return <AnimatedCompass size={240} spinning />;
+    return <Loader size={240} fullPage />;
   }
 
   return user ? <AppLayout /> : <PublicLayout />;

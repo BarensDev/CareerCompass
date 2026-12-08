@@ -1,60 +1,100 @@
-import closeIcon from '../../../assets/svg/07-icons/navy/close-x.svg'
-import plusIcon from '../../../assets/svg/07-icons/navy/plus.svg'
-import DetailedAnalysis from './DetailedAnalysis'
+import DetailedAnalysis from "./DetailedAnalysis";
+import KeyInsights from "./KeyInsights";
+import TopicsToPractice from "./TopicsToPractice";
+import QuestionsToAsk from "./QuestionsToAsk";
+import TitleAndTags from "./TitleAndTags";
 
-import styles from './HistoryAnalysis.module.css'
-import KeyInsights from './KeyInsights'
-import TopicsToPractice from './TopicsToPractice'
-import QuestionsToAsk from './QuestionsToAsk'
+import strengthsIcon from "../../../assets/svg/06-history-details/insight-strengths.svg";
+import improveIcon from "../../../assets/svg/06-history-details/insight-areas-to-improve.svg";
+import nextStepsIcon from "../../../assets/svg/06-history-details/insight-next-steps.svg";
 
+import JSON5 from "json5";
 
+function parseResult(analysis) {
+  const raw = analysis.result;
+  if (raw == null) return null; // pending or failed
+  if (typeof raw !== "string") return raw; // already an object
 
-function HistoryAnalysis({insights, tags, analyses, topics, questionsToAsk}) {
-    return (
-        <>
-              {/*Toda esta parte será condicional conforme o tipo de analyse
-              
-              
-              <KeyInsights insights={insights} />
-        
-              <DetailedAnalysis analyses={analyses} />
-
-              <TopicsToPractice topics={topics} />
-
-              <QuestionsToAsk questions={questionsToAsk} />*/}
-        
-              <section className={styles.card}>
-                <h2 className={styles.cardTitle}>Title and tags</h2>
-        
-                <div className={styles.editRow}>
-                  <input
-                    type="text"
-                    defaultValue="Marketing resume review"
-                    className={styles.input}
-                    aria-label="Analysis title"
-                  />
-                  <button type="button" className={styles.saveButton}>
-                    Save changes
-                  </button>
-                </div>
-        
-                <div className={styles.tags}>
-                  {tags.map((tag) => (
-                    <span key={tag} className={styles.tag}>
-                      {tag}
-                      <button type="button" className={styles.removeTag} aria-label={`Remove ${tag}`}>
-                        <img src={closeIcon} alt="" />
-                      </button>
-                    </span>
-                  ))}
-                  <button type="button" className={styles.addTag}>
-                    <img src={plusIcon} alt="" />
-                    Add tag
-                  </button>
-                </div>
-              </section>
-              </>
-    )
+  let cleaned = raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+  let resumeRev;
+  try {
+    if (analysis.type === "resume-review") {
+      resumeRev = JSON.parse(cleaned);
+      return resumeRev.result;
+    }
+    return JSON.parse(cleaned); // strict JSON
+  } catch {
+    try {
+      if (analysis.type === "resume-review") {
+        resumeRev = JSON5.parse(cleaned);
+        return resumeRev.result;
+      }
+      return JSON5.parse(cleaned); // unquoted keys, trailing commas, etc.
+    } catch (err) {
+      console.error(`parseResult failed for ${analysis.type}:`, err.message);
+      return null;
+    }
+  }
 }
 
-export default HistoryAnalysis
+function HistoryAnalysis({ analysis, onSaveTitle, onAddTag, onRemoveTag }) {
+  const result = parseResult(analysis);
+
+  let content;
+  if (analysis.status === "pending") {
+    content = <p>This analysis is still being generated…</p>;
+  } else if (!result) {
+    content = (
+      <p>
+        We couldn&apos;t load the result of this analysis. Try creating it
+        again.
+      </p>
+    );
+  } else if (analysis.type === "resume-review") {
+    content = <DetailedAnalysis analysis={result} />;
+  } else if (analysis.type === "strengths-weaknesses") {
+    // Convert DeepSeek's shape into the array KeyInsights expects
+    const insights = [
+      {
+        icon: strengthsIcon,
+        title: "Strengths",
+        items: result.strengths ?? [],
+      },
+      {
+        icon: improveIcon,
+        title: "Areas to improve",
+        items: result.weaknesses ?? [],
+      },
+      {
+        icon: nextStepsIcon,
+        title: "Suggested next steps",
+        items: result.nextSteps ?? [],
+      },
+    ];
+    content = <KeyInsights insights={insights} />;
+  } else {
+    content = (
+      <>
+        <TopicsToPractice
+          topics={Array.isArray(result.topics) ? result.topics : []}
+        />
+        <QuestionsToAsk questions={result.questionsToAsk ?? []} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      {content}
+      <TitleAndTags
+        title={analysis.title}
+        tags={analysis.tags ?? []}
+        onSaveTitle={onSaveTitle}
+        onAddTag={onAddTag}
+        onRemoveTag={onRemoveTag}
+      />
+    </>
+  );
+}
+
+export default HistoryAnalysis;

@@ -1,11 +1,11 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { AnimatedCompass } from "./ProtectedRoute";
+import Loader from "./Loader.jsx";
 
 const PublicRoute = ({children}) => {
     const {user, isLoading} = useAuth();
     if (isLoading) {
-        return <AnimatedCompass size={240} spinning />;
+        return <Loader size={240} fullPage />;
     }
     if (user) {
         return <Navigate to="/" replace />;
