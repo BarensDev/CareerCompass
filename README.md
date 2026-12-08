@@ -1,16 +1,174 @@
-# React + Vite
+# CareerCompass
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An AI career assistant. Paste your resume, choose an analysis type, and CareerCompass uses AI to review it. Every analysis is saved to your account so you can come back to it later.
 
-Currently, two official plugins are available:
+Built with **React 19 + Vite**, **Firebase** (Authentication + Firestore) and the **DeepSeek API**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Authentication**: register with email and password (with password confirmation), log in with email or Google, reset your password, log out, and delete your account.
+- **Resume analysis**: three analysis types:
+  - **Resume review**: a detailed written review of the resume.
+  - **Strengths & weaknesses**: strengths, areas to improve and suggested next steps.
+  - **Interview preparation**: topics to practise, ranked by priority (high/medium/low), each with interview questions and tips on how to answer them.
+- **History**:
+  - lists every analysis, with filters by type, search and sorting;
+  - shows each analysis's status (pending, done or error);
+  - asks for confirmation before deleting an analysis.
+- **Analysis details**:
+  - shows the full result;
+  - lets you edit the title;
+  - lets you add or remove tags (up to 10 tags, 20 characters each).
+- **Protected routes**: `/analyze` and `/history` are only available when you're logged in. `/login` and `/register` are only available when you're logged out.
+- **Shared UI**: reusable `Loader`, `ErrorMessage` and `ConfirmModal` components. All error messages are in English.
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech stack
+
+| Area      | Technology                              |
+| --------- | --------------------------------------- |
+| Frontend  | React 19, React Router 7, CSS Modules   |
+| Build     | Vite                                    |
+| Auth      | Firebase Authentication (email, Google) |
+| Database  | Cloud Firestore                         |
+| AI        | DeepSeek Chat Completions (JSON mode)   |
+| Parsing   | JSON5, used as a fallback for AI output |
+
+---
+
+## Getting started
+
+### 1. Prerequisites
+
+- Node.js 20+ and npm
+- A [Firebase](https://console.firebase.google.com/) project with:
+  - **Authentication**, with the Email/Password and Google providers enabled;
+  - **Cloud Firestore** enabled.
+- A [DeepSeek](https://platform.deepseek.com/) API key
+
+### 2. Install
+
+```bash
+git clone <repo-url>
+cd CareerCompass
+npm install
+```
+
+### 3. Environment variables
+
+Create a `.env.local` file in the project root. Git ignores this file, so it is never committed.
+
+```env
+# Firebase (Project settings → Your apps → Web app config)
+VITE_API_KEY=
+VITE_AUTH_DOMAIN=
+VITE_PROJECT_ID=
+VITE_STORAGE_BUCKET=
+VITE_MESSAGING_SENDER_ID=
+VITE_APP_ID=
+
+# DeepSeek
+VITE_DEEPSEEK_API_KEY=
+```
+
+### 4. Firestore security rules
+
+Copy the contents of [`firestore.rules`](firestore.rules) into **Firebase Console → Firestore → Rules** and publish them.
+The file is only there for reference: this project has no `firebase.json`, so the rules are not deployed from the repo.
+
+### 5. Run
+
+```bash
+npm run dev       # start the dev server
+npm run build     # production build in dist/
+npm run preview   # preview the production build
+npm run lint      # run ESLint
+```
+
+---
+
+## Project structure
+
+```
+src/
+├── components/      # Shared UI: Loader, ErrorMessage, ConfirmModal, ProtectedRoute, PublicRoute
+├── context/         # AuthProvider (current user + loading state)
+├── hooks/           # useAuth
+├── layouts/         # MainLayout, AppLayout (logged in), PublicLayout, AuthLayout
+├── pages/
+│   ├── Home/
+│   ├── Login/
+│   ├── Register/
+│   ├── AnalyzeResume/
+│   ├── History/
+│   └── HistoryDetails/
+├── services/
+│   ├── firestore.js        # Firebase init (auth, db, Google provider)
+│   ├── authService.js      # register, login, logout, reset password, delete account
+│   ├── historyService.js   # save, read, update and delete analyses in Firestore
+│   └── deepseekService.js  # prompts and the DeepSeek API call
+├── utils/           # validation, date formatting, search and sort helpers
+└── App.jsx          # routes
+```
+
+### Routes
+
+| Path            | Access     | Page                      |
+| --------------- | ---------- | ------------------------- |
+| `/`             | everyone   | Home                      |
+| `/login`        | logged out | Login                     |
+| `/register`     | logged out | Register                  |
+| `/analyze`      | logged in  | Analyze resume            |
+| `/history`      | logged in  | History list              |
+| `/history/:id`  | logged in  | Analysis details          |
+
+---
+
+## Data model (Firestore)
+
+Each analysis is split into two documents. The History list only loads the small summary documents; the resume text and the AI result are loaded only on the details page.
+
+```
+users/{uid}                                  → profile
+users/{uid}/analyses/{analysisId}            → summary used by the History list
+    uid, type, title, description,
+    status: "pending" | "done" | "error",
+    tags: string[], createdAt, updatedAt
+users/{uid}/analyses/{analysisId}/content/main
+    resumeText, result                       → full content, loaded on the details page
+```
+
+### How an analysis is saved
+
+1. `addAnalysis` creates both documents in one batch, with `status: "pending"`.
+2. `askDeepSeek` sends the resume and gets back a JSON answer.
+3. `updateResult` saves the result and sets `status: "done"`.
+4. If something fails, `markAnalysisFailed` sets `status: "error"`.
+
+The security rules let each user read and write only their own documents, under `users/{uid}`.
+
+---
+
+## Security note
+
+Vite puts any variable that starts with `VITE_` into the JavaScript sent to the browser. That means **the DeepSeek API key can be seen by anyone who opens the app**. This is fine for a class project running locally, but not for a public deployment.
+
+For production, move the DeepSeek call to a backend, such as a Firebase Cloud Function using `defineSecret`, or a Vercel or Netlify serverless function, so the key never reaches the browser.
+
+(The Firebase web config values are meant to be public. Firebase is protected by the Firestore security rules instead.)
+
+---
+
+## Known limitations
+
+- Deleting an account deletes the profile document, but not the user's saved analyses.
+- Analyses saved before the JSON response format was introduced may not display.
+
+---
+
+## License
+
+[MIT](LICENSE.txt) © 2026 BarensDev
