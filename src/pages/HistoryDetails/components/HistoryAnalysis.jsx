@@ -15,16 +15,20 @@ function parseResult(analysis) {
   if (raw == null) return null; // pending or failed
   if (typeof raw !== "string") return raw; // already an object
 
-  let cleaned = raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");; 
-
+  let cleaned = raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+  let resumeRev;
   try {
     if (analysis.type === "resume-review") {
-      cleaned = JSON.parse(raw);
-      return cleaned.result.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+      resumeRev = JSON.parse(cleaned);
+      return resumeRev.result;
     }
-    return JSON.parse(raw); // strict JSON
+    return JSON.parse(cleaned); // strict JSON
   } catch {
     try {
+      if (analysis.type === "resume-review") {
+        resumeRev = JSON5.parse(cleaned);
+        return resumeRev.result;
+      }
       return JSON5.parse(cleaned); // unquoted keys, trailing commas, etc.
     } catch (err) {
       console.error(`parseResult failed for ${analysis.type}:`, err.message);
