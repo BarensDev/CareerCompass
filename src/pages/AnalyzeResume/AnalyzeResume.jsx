@@ -3,6 +3,7 @@ import sparkle from "../../assets/svg/07-icons/white/sparkle.svg";
 import arrowRight from "../../assets/svg/07-icons/white/arrow-right.svg";
 import lockIcon from "../../assets/svg/07-icons/navy/lock.svg";
 import styles from "./AnalyzeResume.module.css";
+import ErrorMessage from "../../components/ErrorMessage.jsx";
 import AnalysisSelect from "./components/AnalysisSelect";
 import { EXAMPLE_RESUME } from "../../storage/placeholders";
 import {
@@ -12,18 +13,20 @@ import {
 } from "../../services/historyService";
 import { validateAnalysis } from "../../utils/utils";
 import { askDeepSeek } from "../../services/deepseekService";
-
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 const exampleResume = EXAMPLE_RESUME; // Placeholder resume text
 
 function AnalyzeResume() {
+  const navigate = useNavigate();
   const [analysis, setAnalysis] = useState({
     title: "",
     description: "",
     resumeText: "",
     type: "strengths-weaknesses",
   });
+
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -42,7 +45,6 @@ function AnalyzeResume() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    let result = null;
     const analysisErrors = validateAnalysis(analysis);
     setFieldErrors(analysisErrors);
 
@@ -50,45 +52,26 @@ function AnalyzeResume() {
       return;
     }
 
+    setError("");
+    setLoading(true);
+    let analysisId = null;
     try {
-      setError("");
-      setLoading(true);
-      const analysisId = await addAnalysis(analysis);
-      if (analysisId) {
-        result = await handleAnalyze();
-      }else {
-        await markAnalysisFailed(analysisId);
-      }
-
-      if (result && analysisId) {
-        console.log("estou a fazer os updates.");
-        await updateResult({ id: analysisId,  });
-      } else {
-        await markAnalysisFailed(analysisId);
-      }
+      analysisId = await addAnalysis(analysis);
+      const result = await askDeepSeek(analysis.resumeText, analysis.type);
+      await updateResult({ id: analysisId, result });
+      navigate(`/history/${analysisId}`);
     } catch (err) {
-      setError("Error adding analysis:" + err.message);
-    } finally {
+      console.error("Analyze failed:", err);
+      if (analysisId) {
+        await markAnalysisFailed(analysisId).catch(() => {});
+      }
+      setError(
+        analysisId
+          ? "Your analysis was saved, but we couldn't generate the result. Please try again."
+          : "We couldn't save your analysis. Please try again.",
+      );
       setLoading(false);
     }
-  }
-
-  async function handleAnalyze() {
-    let analysisData = null;
-    if (loading) return;
-    setLoading(true);
-    setError("");
-    const input = {
-      resumeText: analysis.resumeText.trim(),
-      analysisType: analysis.type,
-    };
-    try {
-      analysisData = await askDeepSeek(input.resumeText, input.analysisType);
-      console.log(analysisData);
-    } catch (err) {
-      setError(err.message);
-    }
-    return analysisData;
   }
 
   return (
@@ -191,6 +174,7 @@ function AnalyzeResume() {
             onChange={(e) => handleAnalysisChange(e)}
             placeholder="Paste your resume here..."
             rows={9}
+            maxLength={10000}
           />
           {fieldErrors?.resumeText && (
             <span id="resumeText-error" className={styles.fieldError}>
@@ -199,7 +183,7 @@ function AnalyzeResume() {
           )}
 
           <div className={styles.counter}>
-            <span>1,249 characters</span>
+            <span>{analysis.resumeText.length.toLocaleString("en-US")} characters</span>
             <span>10,000 max</span>
           </div>
         </section>
@@ -217,11 +201,7 @@ function AnalyzeResume() {
           </button>
         )}
 
-        {error && (
-          <p className={styles.formError} role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorMessage message={error} className={styles.formError} />
 
         <p className={styles.privacy}>
           <img src={lockIcon} alt="" />

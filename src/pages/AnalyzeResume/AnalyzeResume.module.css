@@ -272,12 +272,8 @@
 }
 
 .formError {
+  /* look comes from ErrorMessage; only spacing here */
   margin: 16px 0 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #fdecec;
-  color: #b42318;
-  font-size: 0.875rem;
 }
 
 @media (max-width: 720px) {
