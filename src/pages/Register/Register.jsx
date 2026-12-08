@@ -212,7 +212,7 @@ function Register() {
               </button>
             </span>
             {fieldErrors?.passwordConfirm && (
-              <span id="password-error" className={styles.fieldError}>
+              <span id="passwordConfirm-error" className={styles.fieldError}>
                 {fieldErrors?.passwordConfirm}
               </span>
             )}
