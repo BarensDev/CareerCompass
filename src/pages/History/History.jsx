@@ -10,11 +10,13 @@ import { TABS } from "../../storage/placeholders";
 import sunOrbit from "../../assets/svg/05-history/history-progress-orbit.svg";
 
 import styles from "./History.module.css";
+import ErrorMessage from "../../components/ErrorMessage.jsx";
 
 import HistoryList from "./components/HistoryList.jsx";
 import HistoryToolbar from "./components/HistoryToolbar.jsx";
 import ConfirmModal from "../../components/ConfirmModal.jsx";
 import modalStyles from "../../components/ConfirmModal.module.css";
+import Loader from "../../components/Loader.jsx";
 
 function History() {
   const [activeTab, setActiveTab] = useState("all");
@@ -138,9 +140,9 @@ function History() {
         noResults={filteredAnalyses.length === 0 && searchTerm.trim() !== ""}
       />
       {loading ? (
-        <p>Loading analyses...</p>
+        <Loader size={120} />
       ) : error ? (
-        <p className={styles.error}>{error}</p>
+        <ErrorMessage message={error} className={styles.error} />
       ) : (
         <HistoryList
           analyses={filteredAnalyses}

@@ -156,12 +156,8 @@
 }
 
 .error {
+  /* look comes from ErrorMessage; only spacing here */
   margin: 0 0 16px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #fdecec;
-  color: #b42318;
-  font-size: 0.875rem;
 }
 @media (max-width: 720px) {
   .decoration {
