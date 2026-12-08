@@ -1,0 +1,32 @@
+/* Spacing (margin) comes from the page through the className prop */
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.text {
+  margin: 0;
+}
+
+.retry {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: rgba(180, 35, 24, 0.08);
+}
