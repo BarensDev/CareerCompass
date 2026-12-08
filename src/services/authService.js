@@ -19,6 +19,7 @@ import {
   onSnapshot,
 } from "firebase/firestore";
 import { auth, db, googleProvider } from "./firestore.js";
+import { deleteAllAnalyses } from "./historyService.js";
 
 export async function registerUser({ email, password, firstName, lastName }) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -105,7 +106,6 @@ export async function deleteAccount(password) {
   const user = auth.currentUser;
   if (!user) throw new Error("No user is signed in.");
 
-  // 1. Re-authenticate (Firebase requires a recent login to delete)
   if (isGoogleUser(user)) {
     await reauthenticateWithPopup(user, googleProvider);
   } else {
@@ -113,10 +113,8 @@ export async function deleteAccount(password) {
     await reauthenticateWithCredential(user, credential);
   }
 
-  // 2. Delete Firestore data first: once the Auth user is gone,
-  //    your security rules will no longer allow this write
+  await deleteAllAnalyses(user.uid);
   await deleteDoc(doc(db, "users", user.uid));
 
-  // 3. Delete the Auth account (this signs the user out)
   await deleteUser(user);
 }
