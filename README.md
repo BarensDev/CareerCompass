@@ -94,11 +94,13 @@ npm run lint      # run ESLint
 
 ```
 src/
+├── assets/svg/      # Icons and illustrations, one folder per page (00-shared … 07-icons)
 ├── components/      # Shared UI: Loader, ErrorMessage, ConfirmModal, ProtectedRoute, PublicRoute
 ├── context/         # AuthProvider (current user + loading state)
+├── data/            # Constants: analysis tabs, status labels, example resume
 ├── hooks/           # useAuth
 ├── layouts/         # MainLayout, AppLayout (logged in), PublicLayout, AuthLayout
-├── pages/
+├── pages/           # One folder per page; components only that page uses go in its components/
 │   ├── Home/
 │   ├── Login/
 │   ├── Register/
