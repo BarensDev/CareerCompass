@@ -17,7 +17,7 @@ import HistoryDetailsTabs from "./components/HistoryDetailsTabs";
 import HistoryResume from "./components/HistoryResume";
 import HistoryAnalysis from "./components/HistoryAnalysis";
 import { formatDate } from "../../utils/utils";
-import { TABS } from "../../storage/placeholders.js";
+import { TABS } from "../../data/constants.js";
 
 function HistoryDetails() {
   const { id } = useParams();

@@ -5,7 +5,7 @@ import {
   searchInTitleDescriptionTags,
   orderAnalysesByDate,
 } from "../../utils/utils";
-import { TABS } from "../../storage/placeholders";
+import { TABS } from "../../data/constants.js";
 
 import sunOrbit from "../../assets/svg/05-history/history-progress-orbit.svg";
 

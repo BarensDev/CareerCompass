@@ -5,7 +5,7 @@ import lockIcon from "../../assets/svg/07-icons/navy/lock.svg";
 import styles from "./AnalyzeResume.module.css";
 import ErrorMessage from "../../components/ErrorMessage.jsx";
 import AnalysisSelect from "./components/AnalysisSelect";
-import { EXAMPLE_RESUME } from "../../storage/placeholders";
+import { EXAMPLE_RESUME } from "../../data/constants.js";
 import {
   addAnalysis,
   updateResult,
