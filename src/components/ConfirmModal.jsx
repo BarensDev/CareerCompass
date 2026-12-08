@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import styles from "./ConfirmModal.module.css";
+import ErrorMessage from "./ErrorMessage.jsx";
 
 /**
  * Confirmation dialog for destructive actions (same look as "Delete account").
@@ -46,11 +47,7 @@ function ConfirmModal({
 
         {children}
 
-        {error && (
-          <p className={styles.modalError} role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorMessage message={error} className={styles.modalError} />
 
         <div className={styles.modalActions}>
           <button
