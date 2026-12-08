@@ -7,6 +7,7 @@ import illustration from "../../assets/svg/02-register/register-illustration.svg
 import googleIcon from "../../assets/svg/00-shared/google-g.svg";
 import eyeIcon from "../../assets/svg/07-icons/navy/eye.svg";
 import styles from "./Register.module.css";
+import ErrorMessage from "../../components/ErrorMessage.jsx";
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -37,7 +38,7 @@ function Register() {
     setLoading(true);
     try {
       await loginWithGoogle();
-      navigate("/");
+      navigate("/analyze");
     } catch (err) {
       if (
         err.code !== "auth/popup-closed-by-user" &&
@@ -63,7 +64,7 @@ function Register() {
       setError("");
       setLoading(true);
       await registerUser(formData);
-      navigate("/");
+      navigate("/analyze");
     } catch (err) {
       const errorMessage = getAuthErrorMessage(err);
       setError(errorMessage);
@@ -181,11 +182,7 @@ function Register() {
             )}
           </label>
 
-          {error && (
-            <p className={styles.formError} role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage message={error} className={styles.formError} />
 
           <button
             type="submit"
