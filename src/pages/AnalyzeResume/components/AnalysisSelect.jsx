@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import strengthsIcon from "../../../assets/svg/04-analyze/strengths-weaknesses-navy.svg";
-import resumeReviewIcon from "../../../assets/04-analyze/resume-review-navy.svg";
-import interviewPrepIcon from "../../../assets/04-analyze/interview-preparation-navy.svg";
+import resumeReviewIcon from "../../../assets/svg/04-analyze/resume-review-navy.svg";
+import interviewPrepIcon from "../../../assets/svg/04-analyze/interview-preparation-navy.svg";
 import chevronDown from "../../../assets/svg/07-icons/navy/chevron-down.svg";
 
 import styles from "./AnalysisSelect.module.css";
