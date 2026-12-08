@@ -1,10 +1,26 @@
+/* Wrapper that centers the compass */
+
+/* Default: center inside the parent (a card, a section...) */
+.cc-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding: 32px 0;
+}
+
+/* fullPage: center on the whole screen (route loaders) */
+.cc-center.is-full-page {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+}
+
 /* Resting angle of the needle (the angle in the mockup). Change it to point elsewhere. */
 .cc-compass {
   --cc-rest: 40deg;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  position: relative; /* the base and needle are positioned inside it */
   width: var(--cc-size, 120px);
   height: var(--cc-size, 120px);
   flex-shrink: 0;
