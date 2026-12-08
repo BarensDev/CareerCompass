@@ -8,14 +8,14 @@ Built with **React 19 + Vite**, **Firebase** (Authentication + Firestore) and th
 
 ## Features
 
-- **Authentication**: register with email and password (with password confirmation), log in with email or Google, reset your password, log out, and delete your account.
+- **Authentication**: register with email and password (with password confirmation), log in with email or Google, reset your password, log out, and delete your account (this also deletes all your saved analyses).
 - **Resume analysis**: three analysis types:
   - **Resume review**: a detailed written review of the resume.
   - **Strengths & weaknesses**: strengths, areas to improve and suggested next steps.
   - **Interview preparation**: topics to practise, ranked by priority (high/medium/low), each with interview questions and tips on how to answer them.
 - **History**:
   - lists every analysis, with filters by type, search and sorting;
-  - shows each analysis's status (pending, done or error);
+  - shows each analysis's status (Analyzing…, Ready or Failed);
   - asks for confirmation before deleting an analysis.
 - **Analysis details**:
   - shows the full result;
@@ -43,7 +43,7 @@ Built with **React 19 + Vite**, **Firebase** (Authentication + Firestore) and th
 
 ### 1. Prerequisites
 
-- Node.js 20+ and npm
+- Node.js 20.19+ or 22.12+ (required by Vite 8) and npm
 - A [Firebase](https://console.firebase.google.com/) project with:
   - **Authentication**, with the Email/Password and Google providers enabled;
   - **Cloud Firestore** enabled.
@@ -52,7 +52,7 @@ Built with **React 19 + Vite**, **Firebase** (Authentication + Firestore) and th
 ### 2. Install
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/BarensDev/CareerCompass.git
 cd CareerCompass
 npm install
 ```
@@ -107,7 +107,7 @@ src/
 │   └── HistoryDetails/
 ├── services/
 │   ├── firestore.js        # Firebase init (auth, db, Google provider)
-│   ├── authService.js      # register, login, logout, reset password, delete account
+│   ├── authService.js      # register, login, logout, reset password, delete account + data
 │   ├── historyService.js   # save, read, update and delete analyses in Firestore
 │   └── deepseekService.js  # prompts and the DeepSeek API call
 ├── utils/           # validation, date formatting, search and sort helpers
@@ -148,6 +148,15 @@ users/{uid}/analyses/{analysisId}/content/main
 3. `updateResult` saves the result and sets `status: "done"`.
 4. If something fails, `markAnalysisFailed` sets `status: "error"`.
 
+### How an account is deleted
+
+Firestore doesn't delete subcollections when their parent document is deleted, so `deleteAccount` removes everything explicitly, in this order:
+
+1. Re-authenticate the user. A wrong password stops here, before anything is deleted.
+2. `deleteAllAnalyses` deletes every analysis and its `content/main`, in batches.
+3. Delete the profile document `users/{uid}`.
+4. Delete the Auth user. This step is last because the security rules need the user to still be signed in for the other deletes.
+
 The security rules let each user read and write only their own documents, under `users/{uid}`.
 
 ---
@@ -164,7 +173,7 @@ For production, move the DeepSeek call to a backend, such as a Firebase Cloud Fu
 
 ## Known limitations
 
-- Deleting an account deletes the profile document, but not the user's saved analyses.
+- Account deletion runs in the browser. If the tab is closed halfway through, some data may be left behind. A production app would do this on the server, for example with a Cloud Function that runs when a user is deleted.
 - Analyses saved before the JSON response format was introduced may not display.
 
 ---
