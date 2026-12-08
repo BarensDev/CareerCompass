@@ -35,9 +35,9 @@ export async function registerUser({ email, password, firstName, lastName }) {
   } catch (err) {
     console.error("Error creating user document:", err);
     throw new Error(
-      "A conta foi criada e a sessão está activa, mas o perfil não foi criado." +
-        " Por favor, tente novamente mais tarde.",
-      err.message,
+      "Your account was created and you're logged in, but your profile " +
+        "couldn't be saved. Please try again later.",
+      { cause: err },
     );
   }
 

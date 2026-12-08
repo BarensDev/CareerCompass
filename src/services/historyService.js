@@ -15,19 +15,19 @@ import { auth, db } from "./firestore.js";
 
 function requireUser() {
   const user = auth.currentUser;
-  if (!user) throw new Error("Inicia sessão para continuar.");
+  if (!user) throw new Error("Please log in to continue.");
   return user;
 }
 
 function cleanTitle(title) {
   const cleaned = title.trim();
-  if (!cleaned) throw new Error("Escreve um título.");
+  if (!cleaned) throw new Error("Please enter a title.");
   return cleaned;
 }
 
 function cleanResume(resumeText) {
   const cleaned = resumeText.trim();
-  if (!cleaned) throw new Error("Escreve um resumo.");
+  if (!cleaned) throw new Error("Please paste your resume text.");
   return cleaned;
 }
 
