@@ -8,6 +8,8 @@ import {
   writeBatch,
   orderBy,
   updateDoc,
+  arrayUnion,
+  arrayRemove,
 } from "firebase/firestore";
 import { auth, db } from "./firestore.js";
 
@@ -54,7 +56,6 @@ export async function addAnalysis({ type, title, description, resumeText }) {
 }
 
 export async function updateResult({ id, result }) {
-  console.log("entrei no update");
   const { uid } = requireUser();
   const ref = doc(db, "users", uid, "analyses", id);
   const batch = writeBatch(db);
@@ -68,6 +69,56 @@ export async function updateResult({ id, result }) {
   });
 
   await batch.commit();
+}
+
+export const MAX_TITLE_LENGTH = 60;
+export const MAX_TAGS = 10;
+export const MAX_TAG_LENGTH = 20;
+
+export async function updateTitle({ id, title }) {
+  const { uid } = requireUser();
+    const ref = doc(db, "users", uid, "analyses", id);
+  const cleaned = title.trim();
+
+  if (!cleaned) throw new Error("Title can't be empty.");
+  if (cleaned.length > MAX_TITLE_LENGTH) {
+    throw new Error(`Title must be at most ${MAX_TITLE_LENGTH} characters.`);
+  }
+
+  await updateDoc(ref, {
+    title: cleaned,
+    updatedAt: serverTimestamp(),
+  });
+
+  return cleaned;
+}
+
+export async function updateTags({ id, tag, remove = false }) {
+  const { uid } = requireUser();
+  const ref = doc(db, "users", uid, "analyses", id);
+
+
+  if (remove) {
+    // Remove the tag exactly as it is stored
+    await updateDoc(ref, {
+      tags: arrayRemove(tag),
+      updatedAt: serverTimestamp(),
+    });
+    return tag;
+  }
+
+  const cleaned = tag.trim().toLowerCase();
+  if (!cleaned) throw new Error("Tag can't be empty.");
+  if (cleaned.length > MAX_TAG_LENGTH) {
+    throw new Error(`Tag must be at most ${MAX_TAG_LENGTH} characters.`);
+  }
+
+  await updateDoc(ref, {
+    tags: arrayUnion(cleaned),
+    updatedAt: serverTimestamp(),
+  });
+
+  return cleaned;
 }
 
 export async function markAnalysisFailed(id) {
