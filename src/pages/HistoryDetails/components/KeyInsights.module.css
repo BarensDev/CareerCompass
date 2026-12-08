@@ -1,8 +1,15 @@
+/* One insight per row: Strengths, then Areas to improve, then Next steps */
 .insights {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   gap: 24px;
   margin-top: 20px;
+}
+
+/* Thin line between rows so each block reads as its own section */
+.insight + .insight {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
 }
 
 .insightTitle {
