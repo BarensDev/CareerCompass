@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { formatDate } from "../../../utils/utils.js";
 import styles from "./HistoryList.module.css";
-import { STATUS_LIST_COLOR, TABS } from "../../../storage/placeholders.js";
+import { STATUS_LIST_COLOR, TABS } from "../../../data/constants.js";
 
 function HistoryListItems({ filteredAnalyses, onDelete }) {
   return (
